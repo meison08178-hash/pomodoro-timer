@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Pomodoro</title>
+<style>
+  body { margin:0; height:100vh; display:flex; align-items:center; justify-content:center;
+    background:#1e1e2e; font-family:system-ui, sans-serif; color:#fff; }
+  .card { text-align:center; }
+  h1 { font-size:1.2rem; letter-spacing:2px; text-transform:uppercase; color:#a6adc8; margin-bottom:0; }
+  #time { font-size:6rem; font-weight:700; margin:10px 0; }
+  .modebtns button { background:none; border:1px solid #585b70; color:#cdd6f4; padding:8px 16px;
+    border-radius:20px; margin:4px; cursor:pointer; }
+  .modebtns button.active { background:#89b4fa; color:#1e1e2e; border-color:#89b4fa; }
+  .controls button { font-size:1rem; padding:10px 24px; margin:6px; border-radius:8px; border:none;
+    cursor:pointer; background:#a6e3a1; color:#1e1e2e; font-weight:600; }
+  .controls button.secondary { background:#585b70; color:#fff; }
+  #sessions { margin-top:16px; color:#a6adc8; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Pomodoro</h1>
+  <div id="time">25:00</div>
+  <div class="modebtns">
+    <button data-min="25" class="active">Enfoque 25</button>
+    <button data-min="5">Descanso 5</button>
+    <button data-min="15">Descanso largo 15</button>
+  </div>
+  <div class="controls">
+    <button id="startBtn">Iniciar</button>
+    <button id="resetBtn" class="secondary">Reiniciar</button>
+  </div>
+  <div id="sessions">Sesiones completadas: 0</div>
+</div>
+<audio id="ding" preload="auto" src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="></audio>
+<script>
+let totalSeconds = 25*60, remaining = totalSeconds, running = false, timer = null, sessions = 0;
+const timeEl = document.getElementById('time');
+const startBtn = document.getElementById('startBtn');
+const resetBtn = document.getElementById('resetBtn');
+const sessionsEl = document.getElementById('sessions');
+const ding = document.getElementById('ding');
+
+function render() {
+  const m = Math.floor(remaining/60).toString().padStart(2,'0');
+  const s = (remaining%60).toString().padStart(2,'0');
+  timeEl.textContent = `${m}:${s}`;
+}
+
+function tick() {
+  if (remaining > 0) {
+    remaining--;
+    render();
+  } else {
+    clearInterval(timer);
+    running = false;
+    startBtn.textContent = 'Iniciar';
+    sessions++;
+    sessionsEl.textContent = `Sesiones completadas: ${sessions}`;
+    ding.play().catch(()=>{});
+  }
+}
+
+startBtn.addEventListener('click', () => {
+  if (!running) {
+    running = true;
+    startBtn.textContent = 'Pausar';
+    timer = setInterval(tick, 1000);
+  } else {
+    running = false;
+    startBtn.textContent = 'Iniciar';
+    clearInterval(timer);
+  }
+});
+
+resetBtn.addEventListener('click', () => {
+  clearInterval(timer);
+  running = false;
+  startBtn.textContent = 'Iniciar';
+  remaining = totalSeconds;
+  render();
+});
+
+document.querySelectorAll('.modebtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.modebtns button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    totalSeconds = parseInt(btn.dataset.min) * 60;
+    remaining = totalSeconds;
+    clearInterval(timer);
+    running = false;
+    startBtn.textContent = 'Iniciar';
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
